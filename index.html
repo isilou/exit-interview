@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="es" xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Tailwind theme tweak (corregido)
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc', 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Print-friendly tweaks */
+    @media print {
+      .no-print { display: none !important; }
+      .print\:shadow-none { box-shadow: none !important; }
+      .print\:p-0 { padding: 0 !important; }
+    }
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.3);display:none;}
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:1rem;}
+  </style>
+
+<!--[if gte mso 9]><xml>
+<mso:CustomDocumentProperties>
+<mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Editor msdt:dt="string">Isidora Lopez Ugalde</mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Editor>
+<mso:Order msdt:dt="string">473800.000000000</mso:Order>
+<mso:ComplianceAssetId msdt:dt="string"></mso:ComplianceAssetId>
+<mso:_ExtendedDescription msdt:dt="string"></mso:_ExtendedDescription>
+<mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Author msdt:dt="string">Isidora Lopez Ugalde</mso:display_urn_x003a_schemas-microsoft-com_x003a_office_x003a_office_x0023_Author>
+<mso:TriggerFlowInfo msdt:dt="string"></mso:TriggerFlowInfo>
+<mso:ContentTypeId msdt:dt="string">0x010100B86F4D2E3B12F749A8A7F29D63FA7325</mso:ContentTypeId>
+<mso:_SourceUrl msdt:dt="string"></mso:_SourceUrl>
+<mso:_SharedFileIndex msdt:dt="string"></mso:_SharedFileIndex>
+</mso:CustomDocumentProperties>
+</xml><![endif]-->
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased">
+  <div class="max-w-5xl mx-auto p-4 md:p-6 lg:p-8">
+    <!-- Header -->
+    <header class="mb-6 flex items-start justify-between gap-4">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-bold">Entrevista de salida – Guion interactivo</h1>
+        <p class="text-gray-600 mt-1">Confidencial · Diseño human-first · Exportable (JSON/CSV) · Imprimible · <span class="font-medium">Listo para incrustar en SharePoint</span></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="embedBtn" class="no-print inline-flex items-center gap-2 rounded-xl border border-gray-300 px-3 py-2 text-sm hover:bg-gray-100" title="Copiar código para incrustar en SharePoint">
+          🔗 <span>Embed SP</span>
+        </button>
+        <button id="darkToggle" class="no-print inline-flex items-center gap-2 rounded-xl border border-gray-300 px-3 py-2 text-sm hover:bg-gray-100">
+          🌙 <span>Modo oscuro</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Card container -->
+    <section class="bg-white print:shadow-none print:p-0 shadow-sm border border-gray-200 rounded-2xl p-4 md:p-6">
+      <!-- Confidentiality banner -->
+      <div class="mb-5 rounded-xl border border-primary-200 bg-primary-50 p-4">
+        <p class="text-sm text-primary-900">
+          <strong>Confidencialidad:</strong> esta entrevista busca aprender de tu experiencia para mejorar. Tu feedback se analiza de forma agregada y tu nombre no se asocia a reportes.
+        </p>
+      </div>
+
+      <!-- Meta & settings -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div>
+          <label class="block text-sm font-medium mb-1">ID de entrevista</label>
+          <div class="flex gap-2">
+            <input id="interviewId" type="text" class="w-full rounded-xl border-gray-300 focus:border-primary-500 focus:ring-primary-500" />
+            <button id="newIdBtn" class="no-print whitespace-nowrap rounded-xl border px-3 py-2 text-sm hover:bg-gray-50">Nuevo</button>
+          </div>
+          <p class="text-xs text-gray-500 mt-1">Se usa para autoguardado local. No compartas este ID por error en pantallas.</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Anonimato</label>
+          <div class="flex items-center gap-3">
+            <label class="inline-flex items-center gap-2 select-none">
+              <input id="anonToggle" type="checkbox" class="rounded border-gray-300 text-primary-600 focus:ring-primary-500" />
+              <span class="text-sm">Registrar como anónima</span>
+            </label>
+            <span class="text-xs text-gray-500">(oculta datos personales al exportar)</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="metaGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+        <div>
+          <label class="block text-sm font-medium mb-1">Nombre de la persona</label>
+          <input id="m_nombre" type="text" class="w-full rounded-xl border-gray-300 focus:border-primary-500 focus:ring-primary-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Fecha de entrevista</label>
+          <input id="m_fecha" type="date" class="w-full rounded-xl border-gray-300 focus:border-primary-500 focus:ring-primary-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Área / Equipo</label>
+          <input id="m_area" type="text" class="w-full rounded-xl border-gray-300 focus:border-primary-500 focus:ring-primary-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Antigüedad (años)</label>
+          <input id="m_antiguedad" type="number" min="0" step="0.1" class="w-full rounded-xl border-gray-300 focus:border-primary-500 focus:ring-primary-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Modalidad</label>
+          <select id="m_modalidad" class="w-full rounded-xl border-gray-300 focus:border-primary-500 focus:ring-primary-500">
+            <option value="">Selecciona…</option>
+            <option>Presencial</option>
+            <option>Híbrida</option>
+            <option>Remota</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Tipo de salida</label>
+          <select id="m_tipoSalida" class="w-full rounded-xl border-gray-300 focus:border-primary-500 focus:ring-primary-500">
+            <option value="">Selecciona…</option>
+            <option>Renuncia</option>
+            <option>Fin de contrato</option>
+            <option>Desvinculación</option>
+            <option>Interna (movilidad)</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium mb-1">Motivos principales (selección múltiple)</label>
+          <div id="reasons" class="flex flex-wrap gap-2">
+            <!-- Pills rendered by JS -->
+          </div>
+          <input id="reasonOther" type="text" placeholder="Otro (especifica si aplica)" class="mt-2 w-full rounded-xl border-gray-300 focus:border-primary-500 focus:ring-primary-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">¿Recomendarías trabajar aquí? (0-10)</label>
+          <input id="m_nps" type="range" min="0" max="10" value="" class="w-full" />
+          <div class="text-xs text-gray-500 mt-1"><span id="npsVal">—</span></div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Consentimiento para uso de datos</label>
+          <label class="inline-flex items-center gap-2 text-sm">
+            <input id="m_consent" type="checkbox" class="rounded border-gray-300 text-primary-600 focus:ring-primary-500" />
+            <span>Acepto el uso de mis respuestas de forma agregada y anónima.</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div class="mb-6">
+        <div class="flex items-center justify-between text-sm text-gray-600 mb-1">
+          <span>Progreso</span>
+          <span id="progressText">0 / 18 respondidas</span>
+        </div>
+        <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-2 bg-primary-500 w-0"></div>
+        </div>
+      </div>
+
+      <!-- Stepper Nav -->
+      <nav class="no-print flex flex-wrap gap-2 mb-4" id="stepNav"></nav>
+
+      <!-- Sections -->
+      <div id="sections" class="space-y-8"></div>
+
+      <!-- Actions -->
+      <div class="no-print mt-8 flex flex-wrap gap-3">
+        <button id="prevBtn" class="rounded-xl border px-4 py-2 hover:bg-gray-50">← Anterior</button>
+        <button id="nextBtn" class="rounded-xl bg-primary-600 text-white px-4 py-2 hover:bg-primary-700">Siguiente →</button>
+        <button id="saveBtn" class="rounded-xl border px-4 py-2 hover:bg-gray-50">Guardar ahora</button>
+        <button id="exportJsonBtn" class="rounded-xl border px-4 py-2 hover:bg-gray-50">Exportar JSON</button>
+        <button id="exportCsvBtn" class="rounded-xl border px-4 py-2 hover:bg-gray-50">Exportar CSV</button>
+        <button id="printBtn" class="rounded-xl border px-4 py-2 hover:bg-gray-50">Imprimir / PDF</button>
+        <button id="resetBtn" class="ml-auto rounded-xl border px-4 py-2 hover:bg-gray-50">Reiniciar</button>
+      </div>
+
+      <p id="saveStatus" class="text-xs text-gray-500 mt-3">Autoguardado local habilitado.</p>
+    </section>
+
+    <footer class="text-xs text-gray-500 mt-6">
+      <p>Hecha con ❤️ y Tailwind. Consejito: si algo tarda en cargar, es tu Wi‑Fi, no tu HR 😉</p>
+    </footer>
+  </div>
+
+  <!-- Modal Embed SharePoint -->
+  <div id="embedBackdrop" class="modal-backdrop"></div>
+  <div id="embedModal" class="modal">
+    <div class="bg-white max-w-2xl w-full rounded-2xl shadow-xl p-4 md:p-6 border">
+      <div class="flex items-start justify-between">
+        <h3 class="text-lg font-semibold">Código para incrustar en SharePoint</h3>
+        <button id="embedClose" class="text-gray-500 hover:text-gray-700">✕</button>
+      </div>
+      <p class="text-sm text-gray-600 mt-2">Usa <strong>Insertar (Embed)</strong> en la página de SharePoint y pega este código. Cumple con <code>width</code>, <code>height</code> y <code>src</code> numéricos exigidos por SharePoint.</p>
+      <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+        <label class="block text-sm">Ancho (px)
+          <input id="embedWidth" type="number" min="600" step="50" value="1200" class="mt-1 w-full rounded-xl border-gray-300 focus:border-primary-500 focus:ring-primary-500" />
+        </label>
+        <label class="block text-sm">Alto (px)
+          <input id="embedHeight" type="number" min="400" step="50" value="800" class="mt-1 w-full rounded-xl border-gray-300 focus:border-primary-500 focus:ring-primary-500" />
+        </label>
+        <label class="block text-sm">Título
+          <input id="embedTitle" type="text" value="Entrevista de salida" class="mt-1 w-full rounded-xl border-gray-300 focus:border-primary-500 focus:ring-primary-500" />
+        </label>
+      </div>
+      <textarea id="embedCode" rows="7" class="mt-4 w-full font-mono text-xs rounded-xl border-gray-300 focus:border-primary-500 focus:ring-primary-500"></textarea>
+      <div class="mt-3 flex gap-2 justify-end">
+        <button id="copyEmbed" class="rounded-xl bg-primary-600 text-white px-4 py-2 hover:bg-primary-700">Copiar</button>
+        <button id="embedClose2" class="rounded-xl border px-4 py-2 hover:bg-gray-50">Cerrar</button>
+      </div>
+      <p class="text-xs text-gray-500 mt-3">Si aparece un error, revisa: (1) estás usando el <em>modo “Código de inserción”</em>, no “Dirección web”; (2) el dominio de tu archivo está permitido en <em>HTML Field Security</em>; (3) la URL termina en <code>.html?web=1</code>.</p>
+    </div>
+  </div>
+
+  <script>
+    // --- Data model ---
+    const SECTIONS = [
+      { key: 'apertura', title: 'Apertura', description: 'Crear confianza y contexto', questions: [ { id: 'apertura_intro', label: 'Mensaje de apertura (leer): “Gracias por dedicar este tiempo… confidencialidad…”', type: 'note' } ] },
+      { key: 'experiencia', title: 'Experiencia general', questions: [ { id: 'q1', label: '¿Qué fue lo que más valoraste de trabajar aquí?' }, { id: 'q2', label: 'Si tuvieras que describir la cultura de la empresa a un amigo, ¿qué dirías?' }, { id: 'q3', label: '¿Hubo momentos en los que sentiste orgullo de pertenecer a la organización?' } ] },
+      { key: 'razones', title: 'Razones de salida', questions: [ { id: 'q4', label: '¿Cuál fue la razón principal que te llevó a decidir salir? (puede ser un mix de factores)' }, { id: 'q5', label: 'Antes de tomar la decisión, ¿hubo algo que la empresa podría haber hecho para retenerte?' }, { id: 'q6', label: '¿Cuándo empezaste a considerar la idea de cambiar de trabajo?' } ] },
+      { key: 'liderazgo', title: 'Liderazgo y gestión', questions: [ { id: 'q7', label: '¿Cómo describirías tu relación con tu manager directo?' }, { id: 'q8', label: '¿Recibías feedback claro y constructivo sobre tu desempeño?' }, { id: 'q9', label: '¿Sentiste apoyo para crecer y desarrollarte profesionalmente?' } ] },
+      { key: 'cultura', title: 'Cultura y clima', questions: [ { id: 'q10', label: '¿Sentiste que tu voz era escuchada dentro del equipo o la organización?' }, { id: 'q11', label: '¿Cómo describirías el clima laboral de tu área/departamento?' }, { id: 'q12', label: '¿Viste transparencia en la comunicación de la dirección (objetivos, decisiones, cambios)?' } ] },
+      { key: 'procesos', title: 'Procesos y condiciones', questions: [ { id: 'q13', label: '¿Cómo valoras la carga de trabajo y el balance vida-personal?' }, { id: 'q14', label: '¿Las herramientas y recursos que tenías eran suficientes para desempeñar tu rol?' }, { id: 'q15', label: '¿Qué aspectos operativos o de procesos consideras más frustrantes?' } ] },
+      { key: 'cierre', title: 'Cierre y recomendaciones', questions: [ { id: 'q16', label: 'Si pudieras cambiar una sola cosa en la organización, ¿cuál sería?' }, { id: 'q17', label: '¿Recomendarías esta empresa como lugar de trabajo a un amigo? ¿Por qué sí o por qué no?' }, { id: 'q18', label: '¿Hay algo que no hayamos preguntado y que consideres importante compartir?' } ] }
+    ];
+
+    const REASONS = [ 'Compensación/beneficios','Crecimiento/carrera','Liderazgo/manager','Clima/equipo','Cultura/valores','Proyecto/funciones','Carga de trabajo','Flexibilidad/horarios','Trabajo remoto','Reubicación','Salud/bienestar','Formación/desarrollo','Desalineación de expectativas','Cambio de industria','Otra oferta','Asuntos personales' ];
+
+    // --- State ---
+    const state = { interviewId: undefined, step: 0, meta: { nombre: '', fecha: '', area: '', antiguedad: '', modalidad: '', tipoSalida: '', reasons: [], reasonOther: '', nps: '', consent: false, anon: false }, answers: {}, lastSaved: null };
+
+    // --- Utilities ---
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+    const uuid = () => (crypto?.randomUUID ? crypto.randomUUID() : 'id-' + Math.random().toString(36).slice(2));
+    const lsKey = () => `exitInterview-${state.interviewId}`;
+
+    function saveToLocal() { if (!state.interviewId) return; const data = JSON.stringify(state); localStorage.setItem(lsKey(), data); state.lastSaved = new Date().toISOString(); updateSaveStatus(); }
+    function loadFromLocal(id) { const raw = localStorage.getItem(`exitInterview-${id}`); if (!raw) return false; try { const obj = JSON.parse(raw); Object.assign(state, obj); return true; } catch(e) { return false; } }
+    function updateSaveStatus() { const el = $('#saveStatus'); if (!state.lastSaved) { el.textContent = 'Autoguardado local habilitado.'; return; } const d = new Date(state.lastSaved); el.textContent = `Guardado a las ${d.toLocaleTimeString()} · ID ${state.interviewId}`; }
+    function setInterviewId(id) { state.interviewId = id; $('#interviewId').value = id; updateSaveStatus(); }
+
+    function setAnonControls() { const anon = state.meta.anon; $('#anonToggle').checked = anon; ['#m_nombre'].forEach(sel => { const el = $(sel); el.closest('div').classList.toggle('opacity-50', anon); el.disabled = anon; }); }
+
+    function renderReasons() { const host = $('#reasons'); host.innerHTML = ''; REASONS.forEach(r => { const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'px-3 py-1.5 rounded-full border text-sm hover:bg-gray-50'; btn.textContent = r; btn.dataset.value = r; btn.addEventListener('click', () => { const i = state.meta.reasons.indexOf(r); if (i >= 0) state.meta.reasons.splice(i, 1); else state.meta.reasons.push(r); btn.classList.toggle('bg-primary-600'); btn.classList.toggle('text-white'); btn.classList.toggle('border-primary-700'); saveToLocal(); }); if (state.meta.reasons.includes(r)) { btn.classList.add('bg-primary-600','text-white','border-primary-700'); } host.appendChild(btn); }); }
+
+    function renderStepper() { const nav = $('#stepNav'); nav.innerHTML = ''; SECTIONS.forEach((s, idx) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'px-3 py-1.5 rounded-full border text-sm hover:bg-gray-50'; b.textContent = `${idx+1}. ${s.title}`; if (idx === state.step) b.classList.add('bg-primary-600','text-white','border-primary-700'); b.addEventListener('click', () => { state.step = idx; showSection(idx); saveToLocal(); }); nav.appendChild(b); }); }
+
+    function renderSections() { const host = $('#sections'); host.innerHTML=''; SECTIONS.forEach((s, idx) => { const sec = document.createElement('section'); sec.dataset.index = idx; sec.className = idx === state.step ? '' : 'hidden'; const h = document.createElement('h2'); h.className = 'text-xl font-semibold mb-1'; h.textContent = `${idx+1}. ${s.title}`; const p = document.createElement('p'); p.className = 'text-sm text-gray-600 mb-4'; p.textContent = s.description || ''; sec.appendChild(h); sec.appendChild(p); s.questions.forEach(q => { const wrap = document.createElement('div'); wrap.className = 'mb-4'; const label = document.createElement('label'); label.className = 'block text-sm font-medium mb-1'; label.htmlFor = q.id; label.textContent = q.label; wrap.appendChild(label); if (q.type === 'note') { const note = document.createElement('div'); note.className = 'text-sm text-gray-700 bg-gray-50 border rounded-xl p-3'; note.textContent = 'Nota para la persona entrevistadora. No es una pregunta a responder.'; wrap.appendChild(note); } else { const ta = document.createElement('textarea'); ta.id = q.id; ta.rows = 4; ta.className = 'w-full rounded-xl border-gray-300 focus:border-primary-500 focus:ring-primary-500'; ta.value = state.answers[q.id] || ''; ta.addEventListener('input', (e) => { state.answers[q.id] = e.target.value; throttleSave(); updateProgress(); }); wrap.appendChild(ta); } sec.appendChild(wrap); }); host.appendChild(sec); }); }
+
+    function showSection(idx) { $$('#sections > section').forEach((el, i) => { el.classList.toggle('hidden', i !== idx); }); state.step = idx; renderStepper(); updateNavButtons(); }
+    function updateNavButtons() { $('#prevBtn').disabled = state.step === 0; $('#nextBtn').disabled = state.step === SECTIONS.length - 1; }
+    function updateProgress() { const total = 18; const answered = Object.entries(state.answers).filter(([,v]) => (v||'').trim().length > 0).length; const pct = Math.min(100, Math.round((answered/total)*100)); $('#progressText').textContent = `${answered} / ${total} respondidas`; $('#progressBar').style.width = pct + '%'; }
+
+    function currentPayload() { const meta = { ...state.meta }; if (meta.anon) { meta.nombre = undefined; } return { interviewId: state.interviewId, timestamp: new Date().toISOString(), meta, answers: state.answers }; }
+    function download(filename, text, type='application/json') { const blob = new Blob([text], { type }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    function exportJSON() { const payload = currentPayload(); download(`exit-interview-${state.interviewId}.json`, JSON.stringify(payload, null, 2)); }
+    function exportCSV() { const meta = currentPayload().meta; const metaPairs = Object.entries(meta).map(([k,v]) => `${k}="${(v??'').toString().replaceAll('"','\\"')}"`).join(','); const rows = [[ 'section','q_id','question','answer' ]]; SECTIONS.forEach(sec => sec.questions.forEach(q => { if (q.type === 'note') return; const ans = (state.answers[q.id] || '').replaceAll('\n',' ').replaceAll('"','\\"'); rows.push([sec.title, q.id, q.label.replaceAll('"','\\"'), ans]); })); const csv = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n'); const out = `meta,${metaPairs}\n` + csv; download(`exit-interview-${state.interviewId}.csv`, out, 'text/csv'); }
+    let saveTimer; function throttleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveToLocal, 600); }
+    function setDark(on) { document.documentElement.classList.toggle('dark', on); document.body.classList.toggle('bg-gray-950', on); document.body.classList.toggle('text-gray-100', on); }
+
+    // --- SharePoint Embed Helper (ajustado para requisitos de SharePoint) ---
+    function urlForEmbed() {
+      // Toma la URL actual, elimina posibles parámetros problemáticos y fuerza ?web=1
+      const raw = window.location.href.split('#')[0];
+      const u = new URL(raw);
+      u.searchParams.delete('download');
+      u.searchParams.set('web','1');
+      return u.toString();
+    }
+    function buildEmbedCode(width = 1200, height = 800, title = 'Entrevista de salida') {
+      const url = urlForEmbed();
+      const w = Math.max(600, parseInt(width, 10) || 1200);
+      const h = Math.max(400, parseInt(height, 10) || 800);
+      return `<iframe src="${url}" width="${w}" height="${h}" style="border:none;" title="${title}" loading="lazy"></iframe>`;
+    }
+    function openEmbedModal() {
+      document.getElementById('embedCode').value = buildEmbedCode(
+        document.getElementById('embedWidth').value,
+        document.getElementById('embedHeight').value,
+        document.getElementById('embedTitle').value
+      );
+      document.getElementById('embedBackdrop').style.display = 'block';
+      document.getElementById('embedModal').style.display = 'flex';
+    }
+    function closeEmbedModal(){ document.getElementById('embedBackdrop').style.display = 'none'; document.getElementById('embedModal').style.display = 'none'; }
+
+    // --- Init ---
+    function bindMeta() {
+      const map = [['#m_nombre','nombre'],['#m_fecha','fecha'],['#m_area','area'],['#m_antiguedad','antiguedad'],['#m_modalidad','modalidad'],['#m_tipoSalida','tipoSalida']];
+      map.forEach(([sel, key]) => { const el = $(sel); el.value = state.meta[key] || ''; el.addEventListener('input', e => { state.meta[key] = e.target.value; throttleSave(); }); });
+      $('#reasonOther').value = state.meta.reasonOther || '';
+      $('#reasonOther').addEventListener('input', e => { state.meta.reasonOther = e.target.value; throttleSave(); });
+      $('#m_nps').value = state.meta.nps || 0; $('#npsVal').textContent = (state.meta.nps === '' ? '—' : state.meta.nps);
+      $('#m_nps').addEventListener('input', e => { state.meta.nps = e.target.value; $('#npsVal').textContent = e.target.value; throttleSave(); });
+      $('#m_consent').checked = !!state.meta.consent; $('#m_consent').addEventListener('change', e => { state.meta.consent = e.target.checked; throttleSave(); });
+      $('#anonToggle').checked = !!state.meta.anon; $('#anonToggle').addEventListener('change', e => { state.meta.anon = e.target.checked; setAnonControls(); throttleSave(); });
+    }
+
+    function wireButtons() {
+      $('#newIdBtn').addEventListener('click', () => { setInterviewId(uuid()); saveToLocal(); });
+      $('#prevBtn').addEventListener('click', () => { if (state.step>0) showSection(state.step-1); });
+      $('#nextBtn').addEventListener('click', () => { if (state.step<SECTIONS.length-1) showSection(state.step+1); });
+      $('#saveBtn').addEventListener('click', saveToLocal);
+      $('#exportJsonBtn').addEventListener('click', exportJSON);
+      $('#exportCsvBtn').addEventListener('click', exportCSV);
+      $('#printBtn').addEventListener('click', () => window.print());
+      $('#resetBtn').addEventListener('click', () => { if (confirm('Esto borrará respuestas locales. ¿Continuar?')) { localStorage.removeItem(lsKey()); location.reload(); } });
+      $('#darkToggle').addEventListener('click', () => { const on = !document.documentElement.classList.contains('dark'); setDark(on); });
+      $('#interviewId').addEventListener('change', (e) => { const id = e.target.value.trim(); if (!id) return; setInterviewId(id); loadFromLocal(id); hydrate(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); saveToLocal(); }
+        if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); if (state.step<SECTIONS.length-1) showSection(state.step+1); }
+        if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); if (state.step>0) showSection(state.step-1); }
+      });
+
+      // Embed modal
+      $('#embedBtn').addEventListener('click', openEmbedModal);
+      $('#embedClose').addEventListener('click', closeEmbedModal);
+      $('#embedClose2').addEventListener('click', closeEmbedModal);
+      $('#embedWidth').addEventListener('input', () => { $('#embedCode').value = buildEmbedCode($('#embedWidth').value, $('#embedHeight').value, $('#embedTitle').value); });
+      $('#embedHeight').addEventListener('input', () => { $('#embedCode').value = buildEmbedCode($('#embedWidth').value, $('#embedHeight').value, $('#embedTitle').value); });
+      $('#embedTitle').addEventListener('input', () => { $('#embedCode').value = buildEmbedCode($('#embedWidth').value, $('#embedHeight').value, $('#embedTitle').value); });
+      $('#copyEmbed').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText($('#embedCode').value); alert('Código copiado al portapapeles. Pégalo en el web part Embed de SharePoint.'); } catch(e) { $('#embedCode').select(); document.execCommand('copy'); alert('Código copiado.'); }
+      });
+    }
+
+    function hydrate() { bindMeta(); renderReasons(); setAnonControls(); renderSections(); renderStepper(); updateProgress(); updateNavButtons(); updateSaveStatus(); }
+
+    (function init(){
+      const defaultId = uuid(); setInterviewId(defaultId); loadFromLocal(defaultId); wireButtons(); hydrate();
+      document.getElementById('embedCode').value = buildEmbedCode(1200, 800, 'Entrevista de salida');
+    })();
+  </script>
+</body>
+</html>
